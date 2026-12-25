@@ -1,0 +1,20 @@
+services:
+  flexsolver:
+    build: .
+    container_name: flexsolver
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      FLEX_DATA_DIR: /data
+      PORT: "5000"
+      # غيّر كلمة مرور الإدارة إلى كلمة قوية قبل التشغيل
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env before starting}"
+      # اترك المفتاح فارغًا؛ سيُنشأ ويحفظ داخل مجلد data تلقائيًا
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
